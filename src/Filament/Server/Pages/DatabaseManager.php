@@ -42,6 +42,7 @@ use Livewire\WithFileUploads;
 use PDOException;
 use RuntimeException;
 use Throwable;
+use Xolli\DatabaseManager\Support\Permissions;
 use Xolli\DatabaseManager\Services\DbSession;
 use Xolli\DatabaseManager\Services\SqlRunner;
 use Xolli\DatabaseManager\Support\SqlSplitter;
@@ -134,8 +135,8 @@ class DatabaseManager extends Page implements HasTable
 
         return static::canAccessWhenNotInConflict()
             && $server instanceof Server
-            && user()?->can(SubuserPermission::DatabaseRead, $server)
-            && user()?->can(SubuserPermission::DatabaseViewPassword, $server);
+            && user() !== null
+            && Permissions::canView(user(), $server);
     }
 
     /** The menu entry only shows once the server has a database: before that it leads nowhere. */
@@ -151,14 +152,32 @@ class DatabaseManager extends Page implements HasTable
     {
         $server = $database->server;
 
-        return $server
-            && $user->can(SubuserPermission::DatabaseRead, $server)
-            && $user->can(SubuserPermission::DatabaseViewPassword, $server);
+        return $server && Permissions::canView($user, $server);
+    }
+
+    public static function canExportDatabase(User $user, Database $database): bool
+    {
+        return $database->server && Permissions::canExport($user, $database->server);
     }
 
     public function canWrite(): bool
     {
-        return (bool) user()?->can(SubuserPermission::DatabaseUpdate, $this->getServer());
+        return user() !== null && Permissions::canEdit(user(), $this->getServer());
+    }
+
+    public function canSql(): bool
+    {
+        return user() !== null && Permissions::canSql(user(), $this->getServer());
+    }
+
+    public function canImport(): bool
+    {
+        return user() !== null && Permissions::canImport(user(), $this->getServer());
+    }
+
+    public function canExport(): bool
+    {
+        return user() !== null && Permissions::canExport(user(), $this->getServer());
     }
 
     private function authorizeWrite(): void
@@ -199,7 +218,10 @@ class DatabaseManager extends Page implements HasTable
         if ($this->databaseId === null || !$databases->contains('id', $this->databaseId)) {
             $this->databaseId = $databases->first()?->id;
         }
-        if (!in_array($this->tab, [...self::TABLE_VIEWS, 'sql', 'import', 'export', 'info'], true)) {
+        if (!in_array($this->tab, [...self::TABLE_VIEWS, 'sql', 'import', 'export', 'info'], true)
+            || ($this->tab === 'sql' && !$this->canSql())
+            || ($this->tab === 'import' && !$this->canImport())
+            || ($this->tab === 'export' && !$this->canExport())) {
             $this->tab = 'tables';
         }
         if ($this->tableName === null && in_array($this->tab, ['browse', 'structure', 'indexes', 'foreign'], true)) {
@@ -1099,7 +1121,7 @@ class DatabaseManager extends Page implements HasTable
     public function runSql(): void
     {
         $code = trim((string) ($this->sqlData['code'] ?? ''));
-        if ($code === '') {
+        if ($code === '' || !$this->canSql()) {
             return;
         }
 
@@ -1172,7 +1194,9 @@ class DatabaseManager extends Page implements HasTable
         $this->importReport = null;
 
         try {
-            $this->authorizeWrite();
+            if (!$this->canImport()) {
+                throw new RuntimeException(trans('database-manager::strings.errors.no_write'));
+            }
             $maxKb = (int) config('database-manager.max_import_mb', 64) * 1024;
             $this->validate(['importFile' => "required|file|max:$maxKb"]);
 
@@ -1294,7 +1318,7 @@ class DatabaseManager extends Page implements HasTable
     public function startExport(): void
     {
         $database = $this->database();
-        if (!$database) {
+        if (!$database || !$this->canExport()) {
             return;
         }
 

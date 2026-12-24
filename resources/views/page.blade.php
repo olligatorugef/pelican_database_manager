@@ -9,6 +9,8 @@
     $tabs = $this->tableName
         ? ['browse' => ['tabler-table', 'views.browse'], 'structure' => ['tabler-columns', 'views.structure'], 'indexes' => ['tabler-list-search', 'views.indexes'], 'foreign' => ['tabler-link', 'views.foreign'], 'sql' => ['tabler-terminal-2', 'views.sql'], 'export' => ['tabler-download', 'views.export']]
         : ['tables' => ['tabler-layout-list', 'views.tables'], 'sql' => ['tabler-terminal-2', 'views.sql'], 'import' => ['tabler-upload', 'views.import'], 'export' => ['tabler-download', 'views.export'], 'info' => ['tabler-info-circle', 'views.info']];
+    // Hide what the user's permissions do not allow.
+    $tabs = array_filter($tabs, fn ($v, $k) => match ($k) { 'sql' => $this->canSql(), 'import' => $this->canImport(), 'export' => $this->canExport(), default => true }, ARRAY_FILTER_USE_BOTH);
 @endphp
 
 <x-filament-panels::page>

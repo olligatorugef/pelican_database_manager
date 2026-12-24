@@ -63,6 +63,20 @@ Chaque modification est inscrite dans le **journal d'activité** du serveur. Ang
 - Les liens d'export sont signés, expirent après 5 minutes et ne marchent que pour l'utilisateur qui les a créés.
 - Les dumps qui essaient de changer de base (`USE`, `CREATE DATABASE`) restent dans la base choisie.
 
+## Permissions
+
+Le plugin ajoute ses propres permissions de sous-utilisateur dans **Serveur → Utilisateurs**, à côté de celles du panel. Chacune s'ajoute aux permissions bases de données du panel : les deux sont nécessaires. Le propriétaire du serveur et les admins les ont toujours.
+
+| Permission | Permet | Demande aussi |
+| --- | --- | --- |
+| `database-manager.view` | Ouvrir le gestionnaire, parcourir tables et lignes | Base de données : lire et voir le mot de passe |
+| `database-manager.export` | Télécharger des exports | |
+| `database-manager.sql` | Console SQL (lecture seule sans `edit`) | |
+| `database-manager.edit` | Modifier lignes, tables, colonnes, index, clés étrangères | Base de données : modifier |
+| `database-manager.import` | Importer des fichiers .sql et .csv | Base de données : modifier |
+
+Les sous-utilisateurs existants doivent recevoir ces permissions pour utiliser le gestionnaire.
+
 ## Pelican MCP
 
 Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) installé, les assistants IA connectés à votre panel ont aussi des outils SQL. Ils s'ajoutent par le point d'extension documenté de ce plugin, sans rien y modifier, et suivent les mêmes règles que la page (utilisateur de la base, permissions, journal d'activité). Ils demandent le scope `databases`.
@@ -72,8 +86,8 @@ Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) insta
 | `db_tables` | Tables et vues avec lignes, taille et moteur |
 | `db_describe` | Colonnes, clé primaire, index, clés étrangères et `CREATE` d'une table |
 | `db_rows` | Lignes d'une table, avec filtre, tri, limite et décalage optionnels |
-| `db_query` | SQL en lecture seule (SELECT, SHOW, EXPLAIN…) |
-| `db_execute` | Tout SQL, avec la permission « modifier les bases » ; inscrit au journal d'activité |
+| `db_query` | SQL en lecture seule (SELECT, SHOW, EXPLAIN…), avec `database-manager.sql` |
+| `db_execute` | N'importe quel SQL, avec `database-manager.sql`, `database-manager.edit` et « Base de données : modifier » ; noté dans le journal d'activité |
 
 Exemple en mode compact : `db_rows({server: "a1b2c3d4", database: "s1_boutique", table: "commandes", where: "statut = 'payee'", order_by: "id", desc: true, limit: 10})`
 

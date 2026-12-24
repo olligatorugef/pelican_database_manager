@@ -21,7 +21,7 @@ class ExportController extends Controller
     {
         $user = $request->user();
         abort_unless($user && (int) $request->query('u') === $user->id, 403);
-        abort_unless(DatabaseManager::canOpen($user, $database), 403);
+        abort_unless(DatabaseManager::canExportDatabase($user, $database), 403);
 
         @set_time_limit(0);
 

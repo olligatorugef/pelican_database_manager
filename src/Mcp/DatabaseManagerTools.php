@@ -8,6 +8,7 @@ use App\Models\Database;
 use App\Models\Server;
 use PDOException;
 use RuntimeException;
+use Xolli\DatabaseManager\Support\Permissions;
 use Xolli\DatabaseManager\Services\DbSession;
 use Xolli\DatabaseManager\Services\SqlRunner;
 use Xolli\DatabaseManager\Support\SqlSplitter;
@@ -67,15 +68,18 @@ class DatabaseManagerTools extends ToolGroup
     }
 
     /** @return array{0: Server, 1: DbSession} */
-    private function open(array $a, ToolContext $ctx, bool $write = false): array
+    private function open(array $a, ToolContext $ctx, bool $write = false, bool $sql = false): array
     {
         $server = $ctx->server($a['server'] ?? '', SubuserPermission::DatabaseRead, false);
 
-        if (!$ctx->user->can(SubuserPermission::DatabaseViewPassword, $server)) {
-            throw new ToolException('Your panel account lacks the "database.view-password" permission, needed to open databases.');
+        if (!Permissions::canView($ctx->user, $server)) {
+            throw new ToolException('Your panel account may not open these databases: it needs "database.read", "database.view-password" and "database-manager.view".');
         }
-        if ($write && !$ctx->user->can(SubuserPermission::DatabaseUpdate, $server)) {
-            throw new ToolException('Your panel account may only read these databases (missing "database.update"). Use db_query.');
+        if ($sql && !Permissions::canSql($ctx->user, $server)) {
+            throw new ToolException('Your panel account may not use the SQL console (missing "database-manager.sql"). Use db_tables, db_describe and db_rows.');
+        }
+        if ($write && !Permissions::canEdit($ctx->user, $server)) {
+            throw new ToolException('Your panel account may only read these databases (missing "database.update" or "database-manager.edit"). Use db_query.');
         }
 
         $id = trim((string) ($a['database'] ?? ''));
@@ -180,7 +184,7 @@ class DatabaseManagerTools extends ToolGroup
 
     private function run(array $a, ToolContext $ctx, bool $readOnly): array
     {
-        [$server, $session] = $this->open($a, $ctx, !$readOnly);
+        [$server, $session] = $this->open($a, $ctx, !$readOnly, true);
         $sql = trim((string) ($a['sql'] ?? ''));
         if ($sql === '') {
             throw new ToolException('The "sql" argument is empty.');

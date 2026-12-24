@@ -63,6 +63,20 @@ Every change is written to the server's **activity log**. English and French inc
 - Export links are signed, expire after 5 minutes and only work for the user they were made for.
 - Dumps that try to switch database (`USE`, `CREATE DATABASE`) are kept in the selected one.
 
+## Permissions
+
+The plugin adds its own subuser permissions in **Server → Users**, next to the panel's. Each one works together with the panel's database permissions: both are needed. Server owners and admins always have them.
+
+| Permission | Allows | Also needs |
+| --- | --- | --- |
+| `database-manager.view` | Open the manager, browse tables and rows | Database: read and view password |
+| `database-manager.export` | Download exports | |
+| `database-manager.sql` | SQL console (read only without `edit`) | |
+| `database-manager.edit` | Change rows, tables, columns, indexes, foreign keys | Database: update |
+| `database-manager.import` | Import .sql and .csv files | Database: update |
+
+Existing subusers need these permissions before they can use the manager.
+
 ## Pelican MCP
 
 With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin installed, AI assistants connected to your panel also get SQL tools. They are added through the extension point that plugin documents, with nothing to change on it, and follow the same rules as the page (database user, permissions, activity log). They need the `databases` scope.
@@ -72,8 +86,8 @@ With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin inst
 | `db_tables` | Tables and views with rows, size and engine |
 | `db_describe` | Columns, primary key, indexes, foreign keys and `CREATE` of a table |
 | `db_rows` | Rows of a table, with optional filter, sort, limit and offset |
-| `db_query` | Read-only SQL (SELECT, SHOW, EXPLAIN…) |
-| `db_execute` | Any SQL, with the "update databases" permission; logged in the activity log |
+| `db_query` | Read-only SQL (SELECT, SHOW, EXPLAIN…), with `database-manager.sql` |
+| `db_execute` | Any SQL, with `database-manager.sql`, `database-manager.edit` and "Database: update"; logged in the activity log |
 
 Example in compact mode: `db_rows({server: "a1b2c3d4", database: "s1_shop", table: "orders", where: "status = 'paid'", order_by: "id", desc: true, limit: 10})`
 
