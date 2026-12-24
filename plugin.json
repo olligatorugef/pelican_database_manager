@@ -1,0 +1,18 @@
+{
+    "id": "database-manager",
+    "name": "Database Manager",
+    "author": "X_olli",
+    "version": "1.0.0",
+    "description": "Manage your server databases right in the panel, no phpMyAdmin needed: browse and edit rows, change tables, columns, indexes and foreign keys, run SQL, import and export. Every subuser permission is respected.",
+    "category": "plugin",
+    "url": "https://github.com/olligatorugef/pelican_database_manager",
+    "update_url": "https://pelican.dev/plugins/database-manager/update.json",
+    "namespace": "Xolli\\DatabaseManager",
+    "class": "DatabaseManagerPlugin",
+    "panels": [
+        "server"
+    ],
+    "panel_version": "^1.0.0",
+    "api_version": 1,
+    "composer_packages": null
+}

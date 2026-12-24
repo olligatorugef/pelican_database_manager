@@ -1,0 +1,80 @@
+<h1 align="center">Database Manager pour Pelican Panel</h1>
+
+<p align="center"><b>Gérez les bases de données de vos serveurs directement dans le panel. Sans phpMyAdmin, sans Adminer, rien à installer.</b><br>
+Parcourez et modifiez les lignes, changez tables, colonnes, index et clés étrangères, lancez du SQL, importez et exportez.</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#fonctions">Fonctions</a> ·
+  <a href="#sécurité">Sécurité</a>
+</p>
+
+---
+
+Chaque serveur a une page **Gestion des bases** à côté de *Bases de données*. Elle n'apparaît que si le serveur a au moins une base.
+
+## Fonctions
+
+**Tables**
+- Liste des tables et vues avec lignes, taille, moteur, interclassement et dernière modification ; recherche et tri.
+- Création d'une table avec ses colonnes (type, taille, défaut, NULL, AUTO_INCREMENT, clé primaire), moteur et interclassement.
+- Renommer, dupliquer (avec ou sans les lignes), optimiser, vérifier, vider (TRUNCATE) et supprimer, une par une ou en lot.
+- Affichage du `CREATE` de chaque table.
+
+**Données**
+- Navigateur paginé (25 à 250 lignes), tri sur chaque colonne, recherche dans toutes les colonnes, filtre `WHERE` libre.
+- Insérer, modifier, dupliquer et supprimer des lignes, suppression en lot. Le formulaire suit les types : listes pour ENUM et SET, zones de texte pour TEXT et JSON, cases NULL, valeurs par défaut affichées.
+- Les lignes sont retrouvées par leur clé primaire (ou un index unique) : une modification ne touche jamais une autre ligne.
+- Valeurs binaires affichées en hexadécimal et laissées intactes, textes longs coupés dans la liste et visibles en entier.
+
+**Structure**
+- Colonnes avec type, NULL, défaut, extra, clé et commentaire.
+- Ajouter, modifier, déplacer (FIRST / AFTER) et supprimer des colonnes.
+- Index : ajouter INDEX, UNIQUE, FULLTEXT ou PRIMARY KEY, supprimer.
+- Clés étrangères : ajout avec règles ON DELETE / ON UPDATE, suppression, accès à la table référencée.
+
+**Console SQL**
+- Éditeur avec coloration SQL, Ctrl + Entrée pour exécuter.
+- Plusieurs requêtes d'un coup, découpées comme le client mysql (guillemets, commentaires et `DELIMITER` pour les triggers et procédures).
+- Grille de résultat par requête, lignes modifiées, nouvel id, durée, erreurs sous la requête fautive.
+- Modèles prêts (SELECT, INSERT, UPDATE, DELETE, COUNT, CREATE) et historique par base.
+
+**Import et export**
+- Import de dumps `.sql` et `.sql.gz` (phpMyAdmin, mysqldump, Adminer…), ou d'un CSV dans une table (séparateur détecté, ligne d'en-tête).
+- Export de toute la base ou des tables choisies en SQL (structure, données, DROP IF EXISTS, triggers), ou d'une table en CSV ou JSON, compressé en option. Les exports sont envoyés au fil de l'eau : la taille n'a pas d'importance.
+
+**Infos**
+- Version du serveur, taille des données et des index, interclassement, connexion, privilèges, triggers, procédures et requêtes en cours.
+
+Chaque modification est inscrite dans le **journal d'activité** du serveur. Anglais et français inclus.
+
+## Sécurité
+
+- Chaque requête passe par **l'utilisateur MySQL de la base elle-même**, jamais par le compte admin de l'hôte. MySQL garde donc chaque requête dans cette base, quoi qu'on tape.
+- La page demande les permissions **Voir les bases** et **Voir le mot de passe des bases** : quelqu'un qui voit le mot de passe pourrait déjà se connecter avec n'importe quel client.
+- Sans **Modifier les bases**, tout est en lecture seule : aucun bouton de modification, et seules les requêtes de lecture (SELECT, SHOW, EXPLAIN…) passent dans la console.
+- Les liens d'export sont signés, expirent après 5 minutes et ne marchent que pour l'utilisateur qui les a créés.
+- Les dumps qui essaient de changer de base (`USE`, `CREATE DATABASE`) restent dans la base choisie.
+
+## Installation
+
+1. Dans le panel : **Admin → Plugins → Importer**, puis donnez le zip d'une release (ou l'URL de ce dépôt).
+2. Activez le plugin. La page apparaît dans chaque serveur qui a une base.
+
+L'hôte de base de données doit accepter les connexions du panel pour l'utilisateur de la base (réglage *Connexions depuis* de la base, `%` par défaut).
+
+## Réglages
+
+Dans `config/database-manager.php` ou le fichier `.env` :
+
+| Réglage | Défaut | |
+| --- | --- | --- |
+| `DATABASE_MANAGER_MAX_RESULT_ROWS` | 1000 | Lignes renvoyées par une requête dans la console |
+| `DATABASE_MANAGER_QUERY_TIMEOUT` | 30 | Durée max d'un SELECT, en secondes (0 = illimité) |
+| `DATABASE_MANAGER_CONNECT_TIMEOUT` | 5 | Secondes d'attente de l'hôte de base |
+| `DATABASE_MANAGER_MAX_IMPORT_MB` | 64 | Import le plus gros (la limite d'upload de PHP s'applique aussi) |
+
+## Licence
+
+MIT
