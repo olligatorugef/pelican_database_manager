@@ -3,6 +3,8 @@
 <p align="center"><b>Manage your server databases right in the panel. No phpMyAdmin, no Adminer, nothing to install.</b><br>
 Browse and edit rows, change tables, columns, indexes and foreign keys, run SQL, import and export.</p>
 
+<p align="center"><img src="docs/cover.png" alt="Database Manager"></p>
+
 <p align="center">
   <a href="README.fr.md">Français</a> ·
   <a href="#install">Install</a> ·
@@ -14,6 +16,9 @@ Browse and edit rows, change tables, columns, indexes and foreign keys, run SQL,
 ---
 
 Each server gets a **Database Manager** page next to *Databases*. It only shows once the server has at least one database.
+
+<p align="center"><img src="docs/screen-data.png" alt="Data browser and row editor"></p>
+<p align="center"><img src="docs/screen-sql.png" alt="SQL console and structure editor"></p>
 
 ## Features
 

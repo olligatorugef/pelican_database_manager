@@ -118,7 +118,7 @@ class DatabaseManagerTools extends ToolGroup
                 'rows' => $t['type'] === 'VIEW' ? null : (int) $t['rows_estimate'],
                 'size_kb' => (int) round(((int) $t['data_size'] + (int) $t['index_size']) / 1024),
                 'engine' => $t['engine'],
-                'comment' => $t['comment'] ?: null,
+                'comment' => $t['type'] === 'VIEW' ? null : ($t['comment'] ?: null),
             ], fn ($v) => $v !== null), $session->tables()),
         ];
     }

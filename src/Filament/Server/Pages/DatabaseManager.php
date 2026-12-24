@@ -380,7 +380,8 @@ class DatabaseManager extends Page implements HasTable
                     'size' => (int) $t['data_size'] + (int) $t['index_size'],
                     'collation' => $t['collation'],
                     'auto_increment' => $t['auto_increment'],
-                    'comment' => $t['comment'],
+                    // MySQL fills the comment of views with the word VIEW.
+                    'comment' => $t['type'] === 'VIEW' ? null : $t['comment'],
                     // Epoch seconds: MySQL and the panel may not share a time zone.
                     'updated' => ($ts = $t['updated'] ?? $t['created']) ? \Illuminate\Support\Carbon::createFromTimestamp((int) $ts) : null,
                 ]]);
