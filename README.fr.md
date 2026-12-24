@@ -7,7 +7,8 @@ Parcourez et modifiez les lignes, changez tables, colonnes, index et clés étra
   <a href="README.md">English</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#fonctions">Fonctions</a> ·
-  <a href="#sécurité">Sécurité</a>
+  <a href="#sécurité">Sécurité</a> ·
+  <a href="#pelican-mcp">MCP</a>
 </p>
 
 ---
@@ -56,6 +57,20 @@ Chaque modification est inscrite dans le **journal d'activité** du serveur. Ang
 - Sans **Modifier les bases**, tout est en lecture seule : aucun bouton de modification, et seules les requêtes de lecture (SELECT, SHOW, EXPLAIN…) passent dans la console.
 - Les liens d'export sont signés, expirent après 5 minutes et ne marchent que pour l'utilisateur qui les a créés.
 - Les dumps qui essaient de changer de base (`USE`, `CREATE DATABASE`) restent dans la base choisie.
+
+## Pelican MCP
+
+Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) installé, les assistants IA connectés à votre panel ont aussi des outils SQL. Ils s'ajoutent par le point d'extension documenté de ce plugin, sans rien y modifier, et suivent les mêmes règles que la page (utilisateur de la base, permissions, journal d'activité). Ils demandent le scope `databases`.
+
+| Outil | |
+| --- | --- |
+| `db_tables` | Tables et vues avec lignes, taille et moteur |
+| `db_describe` | Colonnes, clé primaire, index, clés étrangères et `CREATE` d'une table |
+| `db_rows` | Lignes d'une table, avec filtre, tri, limite et décalage optionnels |
+| `db_query` | SQL en lecture seule (SELECT, SHOW, EXPLAIN…) |
+| `db_execute` | Tout SQL, avec la permission « modifier les bases » ; inscrit au journal d'activité |
+
+Exemple en mode compact : `db_rows({server: "a1b2c3d4", database: "s1_boutique", table: "commandes", where: "statut = 'payee'", order_by: "id", desc: true, limit: 10})`
 
 ## Installation
 

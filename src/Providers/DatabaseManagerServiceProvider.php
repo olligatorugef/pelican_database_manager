@@ -5,6 +5,7 @@ namespace Xolli\DatabaseManager\Providers;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Xolli\DatabaseManager\Http\Controllers\ExportController;
+use Xolli\DatabaseManager\Mcp\DatabaseManagerTools;
 
 class DatabaseManagerServiceProvider extends ServiceProvider
 {
@@ -23,5 +24,12 @@ class DatabaseManagerServiceProvider extends ServiceProvider
         Route::middleware(['web', 'auth', 'signed'])
             ->get('/database-manager/export/{database}', ExportController::class)
             ->name('database-manager.export');
+
+        // With the Pelican MCP plugin installed, offer SQL tools through its documented
+        // extension point. In boot(): every plugin is loaded by then, whatever the order.
+        $registry = 'Xolli\\PelicanMcp\\Mcp\\ToolRegistry';
+        if (class_exists($registry) && property_exists($registry, 'groups') && !in_array(DatabaseManagerTools::class, $registry::$groups, true)) {
+            $registry::$groups[] = DatabaseManagerTools::class;
+        }
     }
 }

@@ -7,7 +7,8 @@ Browse and edit rows, change tables, columns, indexes and foreign keys, run SQL,
   <a href="README.fr.md">Français</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
-  <a href="#security">Security</a>
+  <a href="#security">Security</a> ·
+  <a href="#pelican-mcp">MCP</a>
 </p>
 
 ---
@@ -56,6 +57,20 @@ Every change is written to the server's **activity log**. English and French inc
 - Without **Update databases**, everything is read-only: no editing buttons, and only reading statements (SELECT, SHOW, EXPLAIN…) are accepted in the console.
 - Export links are signed, expire after 5 minutes and only work for the user they were made for.
 - Dumps that try to switch database (`USE`, `CREATE DATABASE`) are kept in the selected one.
+
+## Pelican MCP
+
+With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin installed, AI assistants connected to your panel also get SQL tools. They are added through the extension point that plugin documents, with nothing to change on it, and follow the same rules as the page (database user, permissions, activity log). They need the `databases` scope.
+
+| Tool | |
+| --- | --- |
+| `db_tables` | Tables and views with rows, size and engine |
+| `db_describe` | Columns, primary key, indexes, foreign keys and `CREATE` of a table |
+| `db_rows` | Rows of a table, with optional filter, sort, limit and offset |
+| `db_query` | Read-only SQL (SELECT, SHOW, EXPLAIN…) |
+| `db_execute` | Any SQL, with the "update databases" permission; logged in the activity log |
+
+Example in compact mode: `db_rows({server: "a1b2c3d4", database: "s1_shop", table: "orders", where: "status = 'paid'", order_by: "id", desc: true, limit: 10})`
 
 ## Install
 
