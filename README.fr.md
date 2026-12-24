@@ -3,10 +3,10 @@
 <p align="center"><b>Gérez les bases de données de vos serveurs directement dans le panel. Sans phpMyAdmin, sans Adminer, rien à installer.</b><br>
 Parcourez et modifiez les lignes, changez tables, colonnes, index et clés étrangères, lancez du SQL, importez et exportez.</p>
 
-<p align="center"><img src="docs/cover.png" alt="Database Manager"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_database_manager/master/docs/cover.png" alt="Database Manager"></p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="https://github.com/olligatorugef/pelican_database_manager/blob/master/README.md">English</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#fonctions">Fonctions</a> ·
   <a href="#sécurité">Sécurité</a> ·
@@ -17,8 +17,8 @@ Parcourez et modifiez les lignes, changez tables, colonnes, index et clés étra
 
 Chaque serveur a une page **Gestion des bases** à côté de *Bases de données*. Elle n'apparaît que si le serveur a au moins une base.
 
-<p align="center"><img src="docs/screen-data.png" alt="Navigateur de données et éditeur de lignes"></p>
-<p align="center"><img src="docs/screen-sql.png" alt="Console SQL et éditeur de structure"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_database_manager/master/docs/screen-data.png" alt="Navigateur de données et éditeur de lignes"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_database_manager/master/docs/screen-sql.png" alt="Console SQL et éditeur de structure"></p>
 
 ## Fonctions
 
